@@ -478,7 +478,305 @@
     padding: 5px 11px; border-radius: 999px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
   .timer-controls { display: flex; gap: 7px; flex-wrap: wrap; justify-content: center; }
-  .timer-log { font-size: 0.73rem; color: var(--text-soft); }
+  .timer-log { font-size: 0.73rem; color: var(--text-soft); font-variant-numeric: tabular-nums; }
+  .timer-sound-row {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    flex-wrap: wrap; width: 100%; padding-top: 6px;
+    border-top: 1px dashed var(--border); font-size: 0.71rem; color: var(--text-muted);
+  }
+  .timer-sound-row select {
+    padding: 3px 7px; border-radius: 999px; border: 1px solid var(--border-strong);
+    background: var(--bg-soft); font-size: 0.71rem; font-weight: 600; cursor: pointer;
+  }
+  .timer-mini-stats {
+    display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    width: 100%; font-size: 0.71rem; color: var(--text-muted);
+    background: var(--bg-soft); padding: 6px 10px; border-radius: var(--radius-sm);
+    cursor: pointer; transition: border-color 0.14s ease; border: 1px solid transparent;
+  }
+  .timer-mini-stats:hover { border-color: var(--border-strong); }
+  .timer-spark {
+    display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;
+    width: 100%; height: 28px; align-items: end; padding: 2px 2px 0;
+  }
+  .tspark-col {
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+    height: 100%; gap: 2px; cursor: pointer;
+  }
+  .tspark-bar {
+    width: 100%; min-height: 3px; border-radius: 3px; background: var(--border);
+    transition: height 0.25s ease, background 0.2s ease;
+  }
+  .tspark-bar.has-time { background: #4BA3B5; }
+  .tspark-bar.goal-hit { background: #298581; }
+  .tspark-bar.is-today { outline: 1.5px solid var(--accent); }
+
+  /* Kleine Lara — Cozy Study-Buddy Stage & GIF-style Keyframe Animations */
+  .lara-wrap {
+    width: 100%; display: flex; flex-direction: column; align-items: center; gap: 6px;
+    --lara-hair: #6A432C;
+    --lara-sweater: #2D6E7F;
+    --lara-sweater-dark: #20525F;
+    --lara-skin: #F5D6BF;
+    --lara-skin-shadow: #E4BD9F;
+    --lara-room: #F3EFE7;
+    --lara-sky: #D8ECF1;
+    --lara-sun: #F6DC89;
+    --lara-desk: #D8C2A6;
+    --lara-desk-edge: #C2A888;
+    --lara-mat: #E9E0D4;
+    --lara-window-frame: #FFFFFF;
+  }
+  [data-theme="dark"] .lara-wrap {
+    --lara-room: #1E262B;
+    --lara-sky: #131F2B;
+    --lara-sun: #F2E6B3;
+    --lara-desk: #4A3E33;
+    --lara-desk-edge: #382E25;
+    --lara-mat: #293338;
+    --lara-window-frame: #364148;
+  }
+  .lara-stage {
+    width: 100%; max-width: 280px; border-radius: var(--radius-md);
+    overflow: hidden; border: 1px solid var(--border);
+    background: var(--lara-room); position: relative;
+    box-shadow: inset 0 -2px 0 rgba(0,0,0,0.04);
+  }
+  .lara-stage svg { display: block; width: 100%; height: auto; }
+  .lara-status-chip {
+    position: absolute; top: 6px; right: 7px;
+    font-size: 0.62rem; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+    background: rgba(255,255,255,0.85); color: #1F2629;
+    border: 1px solid rgba(0,0,0,0.08); backdrop-filter: blur(2px);
+    pointer-events: none;
+  }
+  [data-theme="dark"] .lara-status-chip {
+    background: rgba(20,26,30,0.85); color: #ECE9E3; border-color: rgba(255,255,255,0.12);
+  }
+  .lara-controls {
+    display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; width: 100%;
+  }
+  .lara-pose-btn {
+    border: 1px solid var(--border); background: var(--bg-soft); color: var(--text-muted);
+    border-radius: 999px; padding: 3px 8px; font-size: 0.67rem; font-weight: 600;
+    cursor: pointer; transition: all 0.14s ease;
+  }
+  .lara-pose-btn:hover { border-color: var(--border-strong); color: var(--text); }
+  .lara-pose-btn.active {
+    background: var(--accent-soft); border-color: var(--accent); color: var(--accent);
+  }
+  .lara-hair-row {
+    display: flex; align-items: center; gap: 5px; justify-content: center;
+    font-size: 0.65rem; color: var(--text-soft);
+  }
+  .hair-dot {
+    width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid rgba(0,0,0,0.16);
+    padding: 0; cursor: pointer; transition: transform 0.12s ease;
+  }
+  .hair-dot:hover { transform: scale(1.18); }
+  .hair-dot.active { box-shadow: 0 0 0 2px var(--bg-elev), 0 0 0 3.5px var(--accent); }
+
+  /* Sky dark/light elements */
+  .lara-moon, .lara-stars { opacity: 0; }
+  [data-theme="dark"] .lara-sun, [data-theme="dark"] .lara-cloud { opacity: 0; }
+  [data-theme="dark"] .lara-moon, [data-theme="dark"] .lara-stars { opacity: 1; }
+
+  /* Pose visibility */
+  .lara-stage .lp { display: none; }
+  .lara-stage.pose-idle .lp-idle,
+  .lara-stage.pose-laptop .lp-laptop,
+  .lara-stage.pose-write .lp-write,
+  .lara-stage.pose-sleep .lp-sleep,
+  .lara-stage.pose-dance .lp-dance,
+  .lara-stage.pose-done .lp-done { display: inline; }
+
+  .lara-stage .lara-body-group { transform-origin: 140px 115px; }
+
+  /* Eyes & mouths by pose */
+  .lara-stage .eye-normal { display: inline; }
+  .lara-stage .eye-sleep, .lara-stage .eye-happy, .lara-stage .mouth-happy, .lara-stage .mouth-sleep { display: none; }
+  .lara-stage.pose-sleep .eye-normal, .lara-stage.pose-sleep .mouth-normal { display: none; }
+  .lara-stage.pose-sleep .eye-sleep, .lara-stage.pose-sleep .mouth-sleep { display: inline; }
+  .lara-stage.pose-dance .eye-normal, .lara-stage.pose-dance .mouth-normal,
+  .lara-stage.pose-done .eye-normal, .lara-stage.pose-done .mouth-normal { display: none; }
+  .lara-stage.pose-dance .eye-happy, .lara-stage.pose-dance .mouth-happy,
+  .lara-stage.pose-done .eye-happy, .lara-stage.pose-done .mouth-happy { display: inline; }
+
+  /* Head position per pose */
+  .lara-head-wrap { transform-origin: 140px 88px; transition: transform 0.25s ease; }
+  .lara-stage.pose-write .lara-head-wrap { transform: translateY(4px) rotate(3deg); }
+  .lara-stage.pose-sleep .lara-head-wrap { transform: translate(2px, 23px) rotate(-13deg); }
+  .lara-stage.pose-laptop .lara-head-bob { animation: laraFocusBob 1.8s ease-in-out infinite; transform-origin: 140px 88px; }
+  .lara-stage.pose-write .lara-head-bob { animation: laraWriteBob 1.4s ease-in-out infinite; transform-origin: 140px 88px; }
+  .lara-stage.pose-idle .lara-head-bob { animation: laraIdleBreathe 3.2s ease-in-out infinite; transform-origin: 140px 88px; }
+  .lara-stage.pose-sleep .lara-head-bob { animation: laraSleepBreathe 3.4s ease-in-out infinite; transform-origin: 140px 88px; }
+  .lara-stage.pose-dance .lara-body-group { animation: laraDanceBody 0.56s steps(4, end) infinite; }
+  .lara-stage.pose-dance .lara-head-bob { animation: laraDanceHead 0.56s ease-in-out infinite; transform-origin: 140px 88px; }
+  .lara-stage.pose-done .lara-body-group { animation: laraCheerJump 0.62s ease-in-out infinite; }
+
+  /* GIF-style micro animations */
+  .lara-blink { transform-origin: 140px 68px; animation: laraBlink 4.6s infinite; }
+  .lara-steam { animation: laraSteam 2.4s ease-in-out infinite; opacity: 0.7; }
+  .lara-steam.s2 { animation-delay: 1.1s; }
+  .lara-plant { transform-origin: 36px 96px; animation: laraPlantSway 4.2s ease-in-out infinite; }
+  .lara-hand-l { animation: laraTypeL 0.34s steps(2, end) infinite; }
+  .lara-hand-r { animation: laraTypeR 0.34s steps(2, end) infinite; }
+  .lara-screen-glow { animation: laraGlow 1.6s ease-in-out infinite alternate; }
+  .lara-code-line { animation: laraCodePulse 1.2s steps(3, end) infinite; }
+  .lara-pen-hand { animation: laraWritePen 0.95s ease-in-out infinite; transform-origin: 146px 111px; }
+  .lara-sparkle { animation: laraSparkle 1.4s ease-in-out infinite; }
+  .lara-sparkle.sp2 { animation-delay: 0.6s; }
+  .lara-zzz { animation: laraZzz 2.6s ease-in-out infinite; font-weight: 800; font-family: var(--font-sans); fill: var(--accent); opacity: 0; }
+  .lara-zzz.z2 { animation-delay: 0.85s; }
+  .lara-zzz.z3 { animation-delay: 1.7s; }
+  .lara-note { animation: laraNoteFloat 1.5s ease-in-out infinite; font-weight: 700; opacity: 0; }
+  .lara-note.n2 { animation-delay: 0.5s; }
+  .lara-note.n3 { animation-delay: 1.0s; }
+  .lara-dance-arm-l { transform-origin: 118px 98px; animation: laraArmL 0.56s ease-in-out infinite; }
+  .lara-dance-arm-r { transform-origin: 162px 98px; animation: laraArmR 0.56s ease-in-out infinite; }
+  .lara-confetti { animation: laraConfetti 1.6s ease-in-out infinite; }
+  .lara-confetti.c2 { animation-delay: 0.35s; }
+  .lara-confetti.c3 { animation-delay: 0.7s; }
+  .lara-confetti.c4 { animation-delay: 1.05s; }
+  .lara-stars circle { animation: laraTwinkle 2.2s ease-in-out infinite alternate; }
+
+  @keyframes laraBlink {
+    0%, 92%, 100% { transform: scaleY(1); }
+    95%, 97% { transform: scaleY(0.12); }
+  }
+  @keyframes laraSteam {
+    0% { transform: translateY(2px); opacity: 0; }
+    35% { opacity: 0.7; }
+    100% { transform: translateY(-10px); opacity: 0; }
+  }
+  @keyframes laraPlantSway {
+    0%, 100% { transform: rotate(-1.5deg); }
+    50% { transform: rotate(2deg); }
+  }
+  @keyframes laraFocusBob {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(1.5px) rotate(-1deg); }
+  }
+  @keyframes laraWriteBob {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(2px) rotate(1.5deg); }
+  }
+  @keyframes laraIdleBreathe {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(1.6px); }
+  }
+  @keyframes laraSleepBreathe {
+    0%, 100% { transform: scaleY(1) translateY(0); }
+    50% { transform: scaleY(1.04) translateY(-1.8px); }
+  }
+  @keyframes laraTypeL {
+    0% { transform: translateY(0); }
+    50% { transform: translateY(-3px); }
+    100% { transform: translateY(0); }
+  }
+  @keyframes laraTypeR {
+    0% { transform: translateY(-3px); }
+    50% { transform: translateY(0); }
+    100% { transform: translateY(-3px); }
+  }
+  @keyframes laraGlow {
+    from { opacity: 0.25; }
+    to { opacity: 0.55; }
+  }
+  @keyframes laraCodePulse {
+    0% { opacity: 0.5; }
+    50% { opacity: 1; }
+    100% { opacity: 0.65; }
+  }
+  @keyframes laraWritePen {
+    0% { transform: translate(-8px, -1px) rotate(-8deg); }
+    35% { transform: translate(6px, 0px) rotate(6deg); }
+    55% { transform: translate(-6px, 3px) rotate(-6deg); }
+    85% { transform: translate(7px, 4px) rotate(5deg); }
+    100% { transform: translate(-8px, -1px) rotate(-8deg); }
+  }
+  @keyframes laraSparkle {
+    0%, 100% { opacity: 0; transform: scale(0.5); }
+    50% { opacity: 0.95; transform: scale(1.1); }
+  }
+  @keyframes laraZzz {
+    0% { transform: translate(0, 0) scale(0.75); opacity: 0; }
+    25% { opacity: 0.9; }
+    100% { transform: translate(16px, -30px) scale(1.15); opacity: 0; }
+  }
+  @keyframes laraDanceBody {
+    0% { transform: translate(-3px, 0) rotate(-3deg); }
+    25% { transform: translate(0, -4px) rotate(0deg); }
+    50% { transform: translate(3px, 0) rotate(3deg); }
+    75% { transform: translate(0, -4px) rotate(0deg); }
+  }
+  @keyframes laraDanceHead {
+    0%, 100% { transform: rotate(-6deg); }
+    50% { transform: rotate(6deg); }
+  }
+  @keyframes laraArmL {
+    0%, 100% { transform: rotate(-28deg); }
+    50% { transform: rotate(16deg); }
+  }
+  @keyframes laraArmR {
+    0%, 100% { transform: rotate(16deg); }
+    50% { transform: rotate(-28deg); }
+  }
+  @keyframes laraNoteFloat {
+    0% { transform: translate(0, 6px) rotate(-8deg); opacity: 0; }
+    30% { opacity: 0.95; }
+    100% { transform: translate(8px, -24px) rotate(10deg); opacity: 0; }
+  }
+  @keyframes laraCheerJump {
+    0%, 100% { transform: translateY(0); }
+    45% { transform: translateY(-7px); }
+  }
+  @keyframes laraConfetti {
+    0% { transform: translateY(-8px) rotate(0deg); opacity: 0; }
+    25% { opacity: 1; }
+    100% { transform: translateY(22px) rotate(160deg); opacity: 0; }
+  }
+  @keyframes laraTwinkle {
+    from { opacity: 0.35; }
+    to { opacity: 1; }
+  }
+
+  /* Month cell tiny learned-time chip */
+  .day-learned-pill {
+    font-size: 0.6rem; font-weight: 700; color: #165451; background: #DDF2F0;
+    border: 1px solid #96CECA; border-radius: 5px; padding: 1px 5px;
+    align-self: flex-start; line-height: 1.25;
+  }
+  [data-theme="dark"] .day-learned-pill { color: #B4E3DF; background: #193433; border-color: #3B7270; }
+
+  /* Drawer learning-time box */
+  .dr-learn-box {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 8px; padding: 9px 11px; border-radius: 10px;
+    background: var(--accent-soft); border: 1px solid var(--border);
+  }
+  .dr-learn-time { font-size: 0.92rem; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .learn-stat-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+    gap: 10px; margin-bottom: 12px;
+  }
+  .learn-stat-card {
+    background: var(--bg-soft); border-radius: var(--radius-md); padding: 11px 12px; text-align: center;
+  }
+  .learn-stat-card .ls-val {
+    font-family: var(--font-serif); font-size: 1.65rem; line-height: 1.1; color: var(--accent); font-variant-numeric: tabular-nums;
+  }
+  .learn-stat-card .ls-val.streak { color: var(--streak); }
+  .learn-stat-card .ls-lbl { font-size: 0.75rem; font-weight: 700; margin-top: 2px; }
+  .learn-stat-card .ls-sub { font-size: 0.67rem; color: var(--text-muted); }
+  .learn-toolbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 8px; margin-bottom: 8px; font-size: 0.78rem; color: var(--text-muted);
+  }
+  .learn-toolbar select {
+    padding: 4px 8px; border-radius: 999px; border: 1px solid var(--border-strong);
+    background: var(--bg-soft); font-size: 0.75rem; font-weight: 600;
+  }
 
   /* Today Habit Check Cards + Last 7 Days Strip */
   .habit-today-card {
@@ -916,6 +1214,236 @@
       <aside class="sidebar">
         <div class="side-card timer-card">
           <h3 class="side-title" style="width:100%;margin-bottom:2px;"><span>⏱ Fokus-Timer</span><span class="timer-log" id="timerDailyLog">Heute: 0 m</span></h3>
+
+          <!-- Kleine Lara Study-Buddy -->
+          <div class="lara-wrap" id="laraWrap">
+            <div class="lara-stage pose-idle" id="laraStage">
+              <svg viewBox="0 0 280 156" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Animierte kleine Lara am Schreibtisch">
+                <!-- Room Wall -->
+                <rect width="280" height="156" fill="var(--lara-room)" />
+
+                <!-- Window -->
+                <rect x="18" y="14" width="66" height="62" rx="7" fill="var(--lara-sky)" stroke="var(--lara-window-frame)" stroke-width="4" />
+                <g class="lara-sun">
+                  <circle cx="38" cy="34" r="10" fill="var(--lara-sun)" />
+                </g>
+                <g class="lara-cloud" fill="#FFFFFF" opacity="0.9">
+                  <ellipse cx="61" cy="49" rx="12" ry="6" />
+                  <circle cx="56" cy="44" r="5" />
+                  <circle cx="64" cy="45" r="4.5" />
+                </g>
+                <g class="lara-moon">
+                  <circle cx="37" cy="33" r="9" fill="var(--lara-sun)" />
+                  <circle cx="42" cy="30" r="8" fill="var(--lara-sky)" />
+                </g>
+                <g class="lara-stars" fill="#F6E9B2">
+                  <circle cx="62" cy="27" r="1.5" />
+                  <circle cx="71" cy="39" r="1.2" />
+                  <circle cx="55" cy="46" r="1.4" />
+                  <circle cx="29" cy="54" r="1.1" />
+                </g>
+                <line x1="51" y1="14" x2="51" y2="76" stroke="var(--lara-window-frame)" stroke-width="2.5" />
+                <line x1="18" y1="45" x2="84" y2="45" stroke="var(--lara-window-frame)" stroke-width="2.5" />
+                <rect x="13" y="74" width="76" height="5" rx="2.5" fill="var(--lara-desk-edge)" opacity="0.7" />
+
+                <!-- Right Wall Shelf with Pastel Books -->
+                <rect x="196" y="48" width="66" height="5" rx="2" fill="var(--lara-desk-edge)" opacity="0.85" />
+                <rect x="204" y="25" width="9" height="23" rx="1.5" fill="#9DC8D6" />
+                <rect x="214" y="29" width="8" height="19" rx="1.5" fill="#C5B2E8" />
+                <rect x="223" y="22" width="10" height="26" rx="1.5" fill="#F0BEA1" />
+                <rect x="235" y="33" width="22" height="15" rx="2" fill="#A5D2B8" opacity="0.85" />
+                <line x1="239" y1="39" x2="253" y2="39" stroke="#205239" stroke-width="1.3" opacity="0.45" />
+
+                <!-- Sleep Zzz -->
+                <g class="lp lp-sleep">
+                  <text class="lara-zzz z1" x="166" y="72" font-size="14">Z</text>
+                  <text class="lara-zzz z2" x="176" y="64" font-size="11">z</text>
+                  <text class="lara-zzz z3" x="184" y="56" font-size="9">z</text>
+                </g>
+                <!-- Dance Music Notes -->
+                <g class="lp lp-dance">
+                  <text class="lara-note n1" x="96" y="58" font-size="15" fill="#B74B71">♪</text>
+                  <text class="lara-note n2" x="176" y="52" font-size="16" fill="#298581">♫</text>
+                  <text class="lara-note n3" x="114" y="38" font-size="12" fill="#6E52AD">♪</text>
+                </g>
+                <!-- Focus Writing Sparkles -->
+                <g class="lp lp-write">
+                  <path class="lara-sparkle sp1" d="M178 62l2.5 5 5 2.5-5 2.5-2.5 5-2.5-5-5-2.5 5-2.5z" fill="#E8B94A" />
+                  <path class="lara-sparkle sp2" d="M101 58l1.8 3.6 3.6 1.8-3.6 1.8-1.8 3.6-1.8-3.6-3.6-1.8 3.6-1.8z" fill="#4BA3B5" />
+                </g>
+                <!-- Done Confetti -->
+                <g class="lp lp-done">
+                  <rect class="lara-confetti c1" x="92" y="32" width="7" height="4" rx="1.5" fill="#B74B71" />
+                  <rect class="lara-confetti c2" x="116" y="22" width="6" height="6" rx="3" fill="#4BA3B5" />
+                  <rect class="lara-confetti c3" x="164" y="24" width="7" height="4" rx="1.5" fill="#E8B94A" />
+                  <rect class="lara-confetti c4" x="184" y="34" width="6" height="6" rx="3" fill="#3A8660" />
+                </g>
+
+                <!-- Subtle Laptop Screen Glow -->
+                <ellipse class="lp lp-laptop lara-screen-glow" cx="140" cy="88" rx="38" ry="20" fill="#A5D8E8" />
+
+                <!-- Chair Back -->
+                <rect x="114" y="79" width="52" height="42" rx="12" fill="#DFCBB5" stroke="#BFA78C" stroke-width="1.5" />
+
+                <!-- KLEINE LARA CHARACTER -->
+                <g class="lara-body-group">
+                  <!-- Dance / Cheer Arms -->
+                  <g class="lp lp-dance">
+                    <g class="lara-dance-arm-l">
+                      <path d="M119 98 Q103 82 96 68" fill="none" stroke="var(--lara-sweater)" stroke-width="11" stroke-linecap="round" />
+                      <circle cx="95" cy="66" r="5.5" fill="var(--lara-skin)" />
+                    </g>
+                    <g class="lara-dance-arm-r">
+                      <path d="M161 98 Q177 82 184 68" fill="none" stroke="var(--lara-sweater)" stroke-width="11" stroke-linecap="round" />
+                      <circle cx="185" cy="66" r="5.5" fill="var(--lara-skin)" />
+                    </g>
+                  </g>
+                  <g class="lp lp-done">
+                    <path d="M119 98 Q104 78 100 58" fill="none" stroke="var(--lara-sweater)" stroke-width="11" stroke-linecap="round" />
+                    <circle cx="100" cy="56" r="5.5" fill="var(--lara-skin)" />
+                    <path d="M161 98 Q176 78 180 58" fill="none" stroke="var(--lara-sweater)" stroke-width="11" stroke-linecap="round" />
+                    <circle cx="180" cy="56" r="5.5" fill="var(--lara-skin)" />
+                  </g>
+
+                  <!-- Cozy Sweater Torso -->
+                  <path d="M114 124 C114 96 122 90 140 90 C158 90 166 96 166 124 Z" fill="var(--lara-sweater)" />
+                  <path d="M131 91 Q140 98 149 91" fill="none" stroke="#EFECE6" stroke-width="2.5" stroke-linecap="round" opacity="0.85" />
+                  <rect x="135" y="83" width="10" height="10" rx="4" fill="var(--lara-skin-shadow)" />
+
+                  <!-- Head Group -->
+                  <g class="lara-head-wrap">
+                    <g class="lara-head-bob">
+                      <!-- Back Hair Silhouette -->
+                      <path d="M116 70 C115 48 126 42 140 42 C154 42 165 48 164 70 L166 94 C166 98 160 100 156 97 L154 88 L126 88 L124 97 C120 100 114 98 114 94 Z" fill="var(--lara-hair)" />
+                      <!-- Cute Hair Bun -->
+                      <circle cx="140" cy="40" r="8.5" fill="var(--lara-hair)" />
+                      <path d="M132 45 Q140 48 148 45" fill="none" stroke="#E28BA8" stroke-width="3" stroke-linecap="round" />
+
+                      <!-- Ears & Face -->
+                      <circle cx="119" cy="69" r="4.5" fill="var(--lara-skin)" />
+                      <circle cx="161" cy="69" r="4.5" fill="var(--lara-skin)" />
+                      <ellipse cx="140" cy="68" rx="20.5" ry="19" fill="var(--lara-skin)" />
+                      <path d="M119 64 C121 50 130 46 140 46 C150 46 159 50 161 64 C156 57 148 56 143 60 C138 55 127 56 119 64 Z" fill="var(--lara-hair)" />
+                      <ellipse cx="127" cy="73" rx="4.2" ry="2.4" fill="#EE9AA5" opacity="0.5" />
+                      <ellipse cx="153" cy="73" rx="4.2" ry="2.4" fill="#EE9AA5" opacity="0.5" />
+
+                      <!-- Eyes -->
+                      <g class="eye-normal">
+                        <g class="lara-blink">
+                          <circle cx="132" cy="68" r="2.6" fill="#2A2421" />
+                          <circle cx="131.2" cy="67.1" r="0.9" fill="#FFFFFF" />
+                          <circle cx="148" cy="68" r="2.6" fill="#2A2421" />
+                          <circle cx="147.2" cy="67.1" r="0.9" fill="#FFFFFF" />
+                        </g>
+                      </g>
+                      <g class="eye-sleep" fill="none" stroke="#2A2421" stroke-width="2" stroke-linecap="round">
+                        <path d="M128 69 Q132 72 136 69" />
+                        <path d="M144 69 Q148 72 152 69" />
+                      </g>
+                      <g class="eye-happy" fill="none" stroke="#2A2421" stroke-width="2.2" stroke-linecap="round">
+                        <path d="M128 69 Q132 64.5 136 69" />
+                        <path d="M144 69 Q148 64.5 152 69" />
+                      </g>
+
+                      <!-- Mouths -->
+                      <path class="mouth-normal" d="M136.5 75.5 Q140 78.2 143.5 75.5" fill="none" stroke="#7D4F40" stroke-width="1.6" stroke-linecap="round" />
+                      <circle class="mouth-sleep" cx="140" cy="76.5" r="1.8" fill="#B5756B" />
+                      <path class="mouth-happy" d="M135.5 74.5 Q140 80.5 144.5 74.5 Z" fill="#C96F78" />
+
+                      <!-- Cute Headphones during Dance -->
+                      <g class="lp lp-dance">
+                        <path d="M118 66 C118 45 162 45 162 66" fill="none" stroke="#3A474D" stroke-width="4" stroke-linecap="round" />
+                        <rect x="113" y="61" width="8" height="14" rx="4" fill="#D97A9A" stroke="#752642" stroke-width="1.2" />
+                        <rect x="159" y="61" width="8" height="14" rx="4" fill="#D97A9A" stroke="#752642" stroke-width="1.2" />
+                      </g>
+                    </g>
+                  </g>
+                </g>
+
+                <!-- DESK SURFACE -->
+                <rect x="0" y="114" width="280" height="42" fill="var(--lara-desk)" />
+                <rect x="0" y="114" width="280" height="4" fill="var(--lara-desk-edge)" opacity="0.55" />
+                <rect x="76" y="121" width="128" height="27" rx="6" fill="var(--lara-mat)" opacity="0.85" />
+
+                <!-- Desk Potted Plant -->
+                <g class="lara-plant">
+                  <path d="M36 96 C26 88 22 76 32 76 C35 76 36 86 36 96 Z" fill="#3A8660" />
+                  <path d="M37 96 C46 86 50 74 41 75 C38 75 37 86 37 96 Z" fill="#5FA07C" />
+                  <path d="M36 95 C32 82 37 68 41 70 C43 72 39 85 36 95 Z" fill="#2E6F4E" />
+                </g>
+                <polygon points="26,97 47,97 44,116 29,116" fill="#C76B3E" />
+                <rect x="24" y="94" width="25" height="5" rx="2" fill="#B55B31" />
+
+                <!-- Steaming Mug -->
+                <g>
+                  <path class="lara-steam s1" d="M233 93 Q229 86 234 80" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.7" />
+                  <path class="lara-steam s2" d="M241 93 Q245 86 240 80" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.7" />
+                  <path d="M248 101 C254 101 254 111 248 111" fill="none" stroke="#266273" stroke-width="3" stroke-linecap="round" />
+                  <rect x="227" y="96" width="21" height="20" rx="4" fill="#266273" />
+                  <ellipse cx="237.5" cy="96.5" rx="10" ry="2.6" fill="#7D5A44" />
+                </g>
+
+                <!-- IDLE: Closed laptop -->
+                <g class="lp lp-idle">
+                  <rect x="108" y="114" width="64" height="8" rx="3" fill="#B8C6CC" stroke="#7A8D96" stroke-width="1" />
+                  <line x1="128" y1="118" x2="152" y2="118" stroke="#7A8D96" stroke-width="1.4" stroke-linecap="round" />
+                  <circle cx="114" cy="117" r="4.5" fill="var(--lara-skin)" />
+                  <circle cx="166" cy="117" r="4.5" fill="var(--lara-skin)" />
+                </g>
+
+                <!-- FOCUS: LAPTOP TYPING -->
+                <g class="lp lp-laptop">
+                  <polygon points="99,122 181,122 175,134 105,134" fill="#C4D0D6" stroke="#8598A1" stroke-width="1" />
+                  <rect x="105" y="97" width="70" height="26" rx="4" fill="#DFE7EB" stroke="#7D919B" stroke-width="1.4" />
+                  <circle cx="140" cy="110" r="3.4" fill="#266273" opacity="0.7" />
+                  <circle class="lara-code-line" cx="140" cy="110" r="1.4" fill="#F6F3EE" />
+                  <circle class="lara-hand-l" cx="106" cy="121" r="5" fill="var(--lara-skin)" stroke="var(--lara-skin-shadow)" stroke-width="1" />
+                  <circle class="lara-hand-r" cx="174" cy="121" r="5" fill="var(--lara-skin)" stroke="var(--lara-skin-shadow)" stroke-width="1" />
+                </g>
+
+                <!-- FOCUS: WRITING ON PAPER -->
+                <g class="lp lp-write">
+                  <rect x="101" y="109" width="78" height="26" rx="3" fill="#FFFDF8" stroke="#C5BEB0" stroke-width="1.3" />
+                  <line x1="140" y1="109" x2="140" y2="135" stroke="#D5CEC0" stroke-width="1.2" />
+                  <line x1="107" y1="116" x2="134" y2="116" stroke="#9DC8D6" stroke-width="1.2" />
+                  <line x1="107" y1="121" x2="132" y2="121" stroke="#9DC8D6" stroke-width="1.2" />
+                  <line x1="107" y1="126" x2="128" y2="126" stroke="#9DC8D6" stroke-width="1.2" />
+                  <line class="lara-code-line" x1="146" y1="116" x2="171" y2="116" stroke="#6E52AD" stroke-width="1.3" />
+                  <line class="lara-code-line" x1="146" y1="121" x2="167" y2="121" stroke="#6E52AD" stroke-width="1.3" />
+                  <circle cx="105" cy="117" r="4.8" fill="var(--lara-skin)" stroke="var(--lara-skin-shadow)" stroke-width="1" />
+                  <g class="lara-pen-hand">
+                    <line x1="154" y1="119" x2="167" y2="100" stroke="#E8B94A" stroke-width="4" stroke-linecap="round" />
+                    <polygon points="152,122 155,118 156,120" fill="#2A2421" />
+                    <line x1="166" y1="102" x2="168" y2="99" stroke="#EE9AA5" stroke-width="4" stroke-linecap="round" />
+                    <circle cx="158" cy="113" r="5" fill="var(--lara-skin)" stroke="var(--lara-skin-shadow)" stroke-width="1" />
+                  </g>
+                </g>
+
+                <!-- BREAK: SLEEPING ON FOLDED ARMS -->
+                <g class="lp lp-sleep">
+                  <rect x="102" y="108" width="76" height="17" rx="8.5" fill="var(--lara-sweater)" stroke="var(--lara-sweater-dark)" stroke-width="1.2" />
+                  <circle cx="111" cy="117" r="5" fill="var(--lara-skin)" />
+                  <circle cx="169" cy="117" r="5" fill="var(--lara-skin)" />
+                </g>
+              </svg>
+              <span class="lara-status-chip" id="laraStatusChip">Bereit</span>
+            </div>
+            <div class="lara-controls">
+              <button class="lara-pose-btn" data-fpose="laptop" title="Fokus-Animation: Laptop tippen">💻 Laptop</button>
+              <button class="lara-pose-btn" data-fpose="write" title="Fokus-Animation: Auf Papier schreiben">✍ Schreiben</button>
+              <button class="lara-pose-btn" data-bpose="sleep" title="Pausen-Animation: Schlafen">😴 Schlafen</button>
+              <button class="lara-pose-btn" data-bpose="dance" title="Pausen-Animation: Tanzen">💃 Tanzen</button>
+            </div>
+            <div class="lara-hair-row">
+              <span>Haare:</span>
+              <button class="hair-dot" data-hair="#6A432C" style="background:#6A432C" title="Kastanienbraun"></button>
+              <button class="hair-dot" data-hair="#2B2220" style="background:#2B2220" title="Dunkel"></button>
+              <button class="hair-dot" data-hair="#C89B5B" style="background:#C89B5B" title="Blond"></button>
+              <button class="hair-dot" data-hair="#A44F2E" style="background:#A44F2E" title="Kupferrot"></button>
+              <button class="hair-dot" data-hair="#4A3832" style="background:#4A3832" title="Mittelbraun"></button>
+            </div>
+          </div>
+
           <div class="timer-modes">
             <button class="btn xs" data-tmode="25">25 m</button>
             <button class="btn xs" data-tmode="50">50 m</button>
@@ -940,6 +1468,24 @@
             <button class="btn sm" id="btnTimerReset">Reset</button>
             <button class="btn sm" id="btnTimerPlus5">+5 m</button>
           </div>
+
+          <!-- Signalton controls -->
+          <div class="timer-sound-row">
+            <button class="btn xs" id="btnTimerMute" title="Signalton an/aus">🔊 Ton</button>
+            <select id="selChimeLen" title="Länge des Signaltons">
+              <option value="short">Kurz (~2 s)</option>
+              <option value="medium">Mittel (~6 s)</option>
+              <option value="long">Lang (~10 s)</option>
+            </select>
+            <button class="btn xs" id="btnTestChime" title="Signalton direkt probehören">Test</button>
+          </div>
+
+          <!-- Daily learning mini-stats + 7-day sparkline -->
+          <div class="timer-mini-stats" id="timerMiniStats" title="Zur vollständigen Lernzeit-Übersicht springen">
+            <span id="timerStreakMini">🔥 Lern-Streak: 0 T.</span>
+            <span id="timerGoalMini">Ziel: 15 m/T.</span>
+          </div>
+          <div class="timer-spark" id="timerSpark"></div>
         </div>
 
         <div class="side-card">
@@ -1044,6 +1590,37 @@
         <h3 class="side-title"><span>Habit-Streaks &amp; Bestwerte</span></h3>
         <div class="streak-grid" id="streakOverviewGrid"></div>
       </div>
+    </div>
+
+    <div class="card" style="padding:18px;margin-bottom:16px;">
+      <h3 class="side-title">
+        <span>⏱ Gelernte Zeit pro Tag (Fokus-Timer)</span>
+        <span style="font-size:0.7rem;color:var(--text-soft);text-transform:none;letter-spacing:0;font-weight:500;">Auch bei Reset wird die bisher gelernte Zeit gemerkt</span>
+      </h3>
+      <div class="learn-stat-grid" id="learnStatsGrid"></div>
+      <div class="learn-toolbar">
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+          <span>Zeitraum:</span>
+          <button class="btn xs" id="btnLearn14">14 Tage</button>
+          <button class="btn xs" id="btnLearn28">28 Tage</button>
+          <span style="margin-left:6px;">Streak ab:</span>
+          <select id="selFocusGoal">
+            <option value="5">5 Min./Tag</option>
+            <option value="15">15 Min./Tag</option>
+            <option value="30">30 Min./Tag</option>
+            <option value="45">45 Min./Tag</option>
+            <option value="60">60 Min./Tag</option>
+            <option value="90">90 Min./Tag</option>
+            <option value="120">120 Min./Tag</option>
+          </select>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn xs" id="btnAddLearn15">+15 m heute</button>
+          <button class="btn xs" id="btnAddLearn30">+30 m heute</button>
+        </div>
+      </div>
+      <div id="learningChart"></div>
+      <div style="font-size:0.72rem;color:var(--text-soft);margin-top:4px;">Tipp: Klicke auf einen Balken, um diesen Tag im Detail zu öffnen oder offline gelernte Minuten nachzutragen.</div>
     </div>
 
     <div class="card" style="padding:18px;margin-bottom:16px;">
@@ -1241,6 +1818,13 @@ function createDefaultState() {
     sideTodosDone: {},
     habitLogs: { h_cal: {}, h_steps: {}, h_sport: {}, h_read: {} },
     focusLog: {},
+    focusLogSec: {},
+    focusGoalMin: 15,
+    lara: {
+      focusPose: "laptop",
+      breakPose: "sleep",
+      hairColor: "#6A432C"
+    },
     routine: createDefaultRoutine(),
     replan: null,
     openGroups: {},
@@ -1251,7 +1835,9 @@ function createDefaultState() {
     },
     prefs: {
       theme: "light",
-      hideBirthdays: false
+      hideBirthdays: false,
+      chimeEnabled: true,
+      chimeLength: "medium"
     }
   };
 }
@@ -1287,7 +1873,10 @@ function migrateFromV2(v2) {
   if (Array.isArray(v2.importedEvents)) fresh.importedEvents = v2.importedEvents;
   if (v2.sideTodosDone) fresh.sideTodosDone = v2.sideTodosDone;
   if (v2.habitLogs) fresh.habitLogs = Object.assign(fresh.habitLogs, v2.habitLogs);
-  if (v2.focusLog) fresh.focusLog = v2.focusLog;
+  if (v2.focusLog) {
+    fresh.focusLog = v2.focusLog;
+    Object.entries(v2.focusLog).forEach(([d, m]) => { if (m > 0) fresh.focusLogSec[d] = Math.round(m * 60); });
+  }
   if (v2.routine) fresh.routine = Object.assign(createDefaultRoutine(), v2.routine, { focusSubject: "none" });
   if (v2.quotes) fresh.quotes = Object.assign(fresh.quotes, v2.quotes);
   if (v2.prefs) fresh.prefs = Object.assign(fresh.prefs, v2.prefs);
@@ -1314,13 +1903,20 @@ function loadState() {
       const p = JSON.parse(rawV3);
       if (p && Array.isArray(p.tasks)) {
         const def = createDefaultState();
-        return Object.assign(def, p, {
+        const merged = Object.assign(def, p, {
           tasks: normalizeTaskList(p.tasks),
           routine: Object.assign(createDefaultRoutine(), p.routine || {}),
           prefs: Object.assign(def.prefs, p.prefs || {}),
           habitLogs: Object.assign(def.habitLogs, p.habitLogs || {}),
+          lara: Object.assign(def.lara, p.lara || {}),
+          focusLog: p.focusLog || {},
+          focusLogSec: p.focusLogSec || {},
           openGroups: p.openGroups || {}
         });
+        Object.entries(merged.focusLog).forEach(([d, m]) => {
+          if (!merged.focusLogSec[d] && m > 0) merged.focusLogSec[d] = Math.round(m * 60);
+        });
+        return merged;
       }
     }
     const rawV2 = localStorage.getItem(STORAGE_KEY_V2);
@@ -1356,7 +1952,8 @@ let ui = {
   onlyOpen: false,
   search: "",
   drawerDate: null,
-  editingTaskId: null
+  editingTaskId: null,
+  learnRange: 14
 };
 
 const DEFAULT_TITLE = "Lern- & Semesterplan · WiSe 2026/27";
@@ -1371,8 +1968,12 @@ let timer = {
   taskTitle: "Keine Aufgabe gewählt",
   intervalId: null,
   endAt: null,
+  lastBankAt: null,
+  sessionBankedSec: 0,
   finished: false,
   finishedWhileHidden: false,
+  previewPose: null,
+  previewTimeout: null,
   lastFavKey: "default"
 };
 
@@ -1415,24 +2016,70 @@ function showToast(msg, undoFn = null) {
   toastTimer = setTimeout(() => el.classList.remove("show"), undoFn ? 4800 : 2500);
 }
 
-function playGentleChime() {
+let sharedAudioCtx = null;
+let activeChimeNodes = [];
+function unlockAudio() {
   try {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
-    [523.25, 659.25, 783.99].forEach((freq, i) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0.0001, ctx.currentTime + i * 0.14);
-      gain.gain.exponentialRampToValueAtTime(0.11, ctx.currentTime + i * 0.14 + 0.04);
-      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.14 + 0.55);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(ctx.currentTime + i * 0.14);
-      osc.stop(ctx.currentTime + i * 0.14 + 0.6);
-    });
+    if (!AudioCtx) return null;
+    if (!sharedAudioCtx) sharedAudioCtx = new AudioCtx();
+    if (sharedAudioCtx.state === "suspended") sharedAudioCtx.resume().catch(() => {});
+    return sharedAudioCtx;
+  } catch (e) { return null; }
+}
+function stopActiveChime() {
+  activeChimeNodes.forEach(n => { try { n.stop(); } catch (e) {} });
+  activeChimeNodes = [];
+}
+function playGentleChime(isBreakEnd = false, force = false) {
+  if (!force && state.prefs.chimeEnabled === false) return;
+  try {
+    const ctx = unlockAudio();
+    if (!ctx) return;
+    stopActiveChime();
+    const len = state.prefs.chimeLength || "medium";
+    const waves = len === "short" ? 1 : (len === "long" ? 5 : 3);
+    const gapSec = 1.95;
+    const notesFocus = [523.25, 659.25, 783.99, 1046.5];   // C5 E5 G5 C6 (warm bell)
+    const notesBreak = [587.33, 739.99, 880.0, 1174.66];   // D5 F#5 A5 D6 (cheerful)
+    const melody = isBreakEnd ? notesBreak : notesFocus;
+    const base = ctx.currentTime + 0.03;
+
+    for (let w = 0; w < waves; w++) {
+      const waveStart = base + w * gapSec;
+      const peak = w === waves - 1 ? 0.14 : 0.115;
+      melody.forEach((freq, i) => {
+        const t0 = waveStart + i * 0.18;
+        const decay = i === melody.length - 1 ? 1.35 : 0.85;
+
+        const osc = ctx.createOscillator();
+        const over = ctx.createOscillator();
+        const gain = ctx.createGain();
+        const overGain = ctx.createGain();
+
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        over.type = "triangle";
+        over.frequency.value = freq * 2;
+
+        gain.gain.setValueAtTime(0.0001, t0);
+        gain.gain.exponentialRampToValueAtTime(peak, t0 + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + decay);
+
+        overGain.gain.setValueAtTime(0.0001, t0);
+        overGain.gain.exponentialRampToValueAtTime(peak * 0.22, t0 + 0.02);
+        overGain.gain.exponentialRampToValueAtTime(0.0001, t0 + decay * 0.45);
+
+        osc.connect(gain);
+        over.connect(overGain);
+        overGain.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start(t0); over.start(t0);
+        osc.stop(t0 + decay + 0.06); over.stop(t0 + decay + 0.06);
+        activeChimeNodes.push(osc, over);
+      });
+    }
   } catch (e) {}
 }
 
@@ -1990,11 +2637,14 @@ function renderMonthView() {
     sorted.slice(0, 7).forEach(t => { inner += renderTaskChipHTML(t); });
     if (sorted.length > 7) inner += `<div class="more-indicator">+ ${sorted.length - 7} weitere (klicken)</div>`;
 
+    const learnedSec = getLearnedSec(iso);
+    const learnedChip = learnedSec >= 30 ? `<div class="day-learned-pill" title="Gelernte Zeit (Fokus-Timer)">⏱ ${fmtStudyDurShort(learnedSec)}</div>` : "";
     html += `<div class="${classes}" data-date="${iso}">
       <div class="day-top">
         <div class="day-num-wrap"><span class="day-num">${cur.getDate()}</span>${mTag}</div>
         <div style="display:flex;align-items:center;gap:4px;">${statusBadge}<button class="day-add-btn" data-add-date="${iso}" title="Aufgabe hinzufügen">+</button></div>
       </div>
+      ${learnedChip}
       ${inner}
     </div>`;
   }
@@ -2355,28 +3005,153 @@ function updateBrowserTabTimer(str) {
     setTabFavicon("default", null);
   }
 }
+// LEARNING TIME HELPERS (always saved in seconds, compatible with focusLog minutes!)
+function getLearnedSec(iso) {
+  if (!state.focusLogSec) state.focusLogSec = {};
+  if (typeof state.focusLogSec[iso] === "number") return state.focusLogSec[iso];
+  return (state.focusLog && state.focusLog[iso] ? state.focusLog[iso] * 60 : 0);
+}
+function setLearnedSec(iso, sec) {
+  const clean = Math.max(0, Math.round(sec));
+  if (!state.focusLogSec) state.focusLogSec = {};
+  if (!state.focusLog) state.focusLog = {};
+  if (clean > 0) {
+    state.focusLogSec[iso] = clean;
+    state.focusLog[iso] = Math.round(clean / 60);
+  } else {
+    delete state.focusLogSec[iso];
+    delete state.focusLog[iso];
+  }
+}
+function addLearnedSec(iso, deltaSec) {
+  if (!deltaSec) return;
+  setLearnedSec(iso, getLearnedSec(iso) + deltaSec);
+  saveState();
+}
+function fmtStudyDur(totalSec) {
+  const s = Math.max(0, Math.round(totalSec));
+  if (s === 0) return "0 m";
+  if (s < 60) return `${s} s`;
+  const totalMin = Math.round(s / 60);
+  if (totalMin < 60) return `${totalMin} m`;
+  const h = Math.floor(totalMin / 60);
+  const m = totalMin % 60;
+  return m === 0 ? `${h} h` : `${h} h ${m} m`;
+}
+function fmtStudyDurShort(totalSec) {
+  const s = Math.max(0, Math.round(totalSec));
+  if (s < 60) return s > 0 ? `${s}s` : "";
+  const totalMin = Math.round(s / 60);
+  if (totalMin < 60) return `${totalMin}m`;
+  const h = totalMin / 60;
+  return `${Number.isInteger(h) ? h : h.toFixed(1).replace(".", ",")}h`;
+}
+function getLearningStreakInfo() {
+  const goalMin = Math.max(1, Number(state.focusGoalMin) || 15);
+  const goalSec = goalMin * 60;
+  const allDatesSet = new Set([
+    ...Object.keys(state.focusLogSec || {}),
+    ...Object.keys(state.focusLog || {})
+  ]);
+  const hitDates = [...allDatesSet].filter(d => getLearnedSec(d) >= goalSec).sort();
+  const today = getRefTodayISO();
+  let cur = 0;
+  let cursor = today;
+  if (getLearnedSec(cursor) < goalSec) cursor = addDays(cursor, -1);
+  while (getLearnedSec(cursor) >= goalSec) { cur++; cursor = addDays(cursor, -1); }
+  let best = 0, run = 0, prev = null;
+  hitDates.forEach(d => {
+    if (prev && diffDays(prev, d) === 1) run++;
+    else run = 1;
+    if (run > best) best = run;
+    prev = d;
+  });
+  return { current: cur, best, totalDays: hitDates.length, goalMin };
+}
+function bankFocusElapsed() {
+  if (!timer.running || timer.isBreak || !timer.lastBankAt) return 0;
+  const now = Date.now();
+  const deltaSec = Math.floor((now - timer.lastBankAt) / 1000);
+  if (deltaSec <= 0) return 0;
+  const maxByBlock = Math.max(0, timer.totalSec - timer.sessionBankedSec);
+  const toBank = Math.min(deltaSec, maxByBlock);
+  if (toBank > 0) {
+    timer.lastBankAt += toBank * 1000;
+    timer.sessionBankedSec += toBank;
+    addLearnedSec(getRefTodayISO(), toBank);
+  }
+  return toBank;
+}
+
+// KLEINE LARA POSE ENGINE
+function updateLaraUI() {
+  const wrap = document.getElementById("laraWrap");
+  const stage = document.getElementById("laraStage");
+  const chip = document.getElementById("laraStatusChip");
+  if (!wrap || !stage || !chip) return;
+
+  const lara = state.lara || { focusPose: "laptop", breakPose: "sleep", hairColor: "#6A432C" };
+  wrap.style.setProperty("--lara-hair", lara.hairColor || "#6A432C");
+
+  let pose = "idle";
+  let label = "Bereit";
+  if (timer.previewPose) {
+    pose = timer.previewPose;
+    const pNames = { laptop: "Vorschau: Laptop", write: "Vorschau: Schreiben", sleep: "Vorschau: Schlafen", dance: "Vorschau: Tanzen" };
+    label = pNames[pose] || "Vorschau";
+  } else if (timer.finished) {
+    pose = "done";
+    label = timer.isBreak ? "Pause vorbei!" : "Geschafft!";
+  } else if (timer.running) {
+    if (timer.isBreak) {
+      pose = lara.breakPose === "dance" ? "dance" : "sleep";
+      label = pose === "dance" ? "Tanzt!" : "Schläft …";
+    } else {
+      pose = lara.focusPose === "write" ? "write" : "laptop";
+      label = pose === "write" ? "Schreibt …" : "Tippt …";
+    }
+  } else if (timer.remainingSec < timer.totalSec && timer.remainingSec > 0) {
+    pose = "idle";
+    label = "Pausiert";
+  }
+
+  stage.className = `lara-stage pose-${pose}`;
+  chip.textContent = label;
+
+  wrap.querySelectorAll("[data-fpose]").forEach(b => b.classList.toggle("active", b.dataset.fpose === lara.focusPose));
+  wrap.querySelectorAll("[data-bpose]").forEach(b => b.classList.toggle("active", b.dataset.bpose === lara.breakPose));
+  wrap.querySelectorAll("[data-hair]").forEach(b => b.classList.toggle("active", b.dataset.hair.toLowerCase() === (lara.hairColor || "#6A432C").toLowerCase()));
+}
+
 function finishTimer() {
+  bankFocusElapsed();
   clearInterval(timer.intervalId);
   timer.intervalId = null;
   timer.running = false;
   timer.endAt = null;
+  timer.lastBankAt = null;
+  const completedSec = timer.sessionBankedSec;
+  timer.sessionBankedSec = 0;
   timer.remainingSec = 0;
   timer.finished = true;
   timer.finishedWhileHidden = document.hidden;
-  playGentleChime();
+  playGentleChime(timer.isBreak, false);
   if (!timer.isBreak) {
-    const mins = Math.round(timer.totalSec / 60);
-    const tk = getRefTodayISO();
-    state.focusLog[tk] = (state.focusLog[tk] || 0) + mins;
-    saveState();
-    showToast(`Fokus-Block fertig (+${mins} Min.) — kurze Pause!`);
+    const label = completedSec >= 60 ? fmtStudyDur(completedSec) : `${Math.round(timer.totalSec / 60)} m`;
+    showToast(`Fokus-Block fertig (+${label}) — kurze Pause!`);
   } else {
     showToast("Pause vorbei — bereit für den nächsten Block?");
   }
   updateTimerUI();
+  renderCountdownsAndProgress();
+  if (ui.view === "month") renderMonthView();
+  if (ui.view === "insights") renderInsightsView();
 }
 function syncTimerTick() {
   if (!timer.running || !timer.endAt) return;
+  if (!timer.isBreak && timer.lastBankAt && Date.now() - timer.lastBankAt >= 10000) {
+    bankFocusElapsed();
+  }
   const nextRem = Math.max(0, Math.ceil((timer.endAt - Date.now()) / 1000));
   if (nextRem !== timer.remainingSec) {
     timer.remainingSec = nextRem;
@@ -2386,6 +3161,30 @@ function syncTimerTick() {
     }
     updateTimerUI();
   }
+}
+function renderTimerMiniOverview() {
+  const today = getRefTodayISO();
+  const sInfo = getLearningStreakInfo();
+  const streakEl = document.getElementById("timerStreakMini");
+  const goalEl = document.getElementById("timerGoalMini");
+  if (streakEl) streakEl.textContent = `🔥 Lern-Streak: ${sInfo.current} ${sInfo.current === 1 ? "Tag" : "Tage"}`;
+  if (goalEl) goalEl.textContent = `Ziel: ${sInfo.goalMin} m/T.`;
+  const spark = document.getElementById("timerSpark");
+  if (!spark) return;
+  const days = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6));
+  const secs = days.map(d => getLearnedSec(d));
+  const maxS = Math.max(sInfo.goalMin * 60, ...secs, 60);
+  spark.innerHTML = days.map((d, i) => {
+    const s = secs[i];
+    const pct = Math.max(s > 0 ? 18 : 10, Math.round((s / maxS) * 100));
+    const cls = ["tspark-bar", s >= sInfo.goalMin * 60 ? "goal-hit" : (s > 0 ? "has-time" : ""), d === today ? "is-today" : ""].filter(Boolean).join(" ");
+    return `<div class="tspark-col" data-spark-date="${d}" title="${getWeekdayShortDE(d)}, ${fmtShortDE(d)}: ${fmtStudyDur(s)}">
+      <div class="${cls}" style="height:${pct}%"></div>
+    </div>`;
+  }).join("");
+  spark.querySelectorAll("[data-spark-date]").forEach(el => {
+    el.onclick = () => openDrawer(el.dataset.sparkDate);
+  });
 }
 function updateTimerUI() {
   const mm = String(Math.floor(timer.remainingSec / 60)).padStart(2, "0");
@@ -2405,7 +3204,15 @@ function updateTimerUI() {
   ring.setAttribute("stroke-dashoffset", String(circ * (1 - frac)));
   ring.setAttribute("stroke", timer.isBreak ? "#3A8660" : "var(--accent)");
 
-  document.getElementById("timerDailyLog").textContent = `Heute: ${state.focusLog[getRefTodayISO()] || 0} m`;
+  const liveExtra = (timer.running && !timer.isBreak && timer.lastBankAt)
+    ? Math.max(0, Math.floor((Date.now() - timer.lastBankAt) / 1000)) : 0;
+  document.getElementById("timerDailyLog").textContent = `Heute: ${fmtStudyDur(getLearnedSec(getRefTodayISO()) + liveExtra)}`;
+
+  const muteBtn = document.getElementById("btnTimerMute");
+  if (muteBtn) muteBtn.textContent = state.prefs.chimeEnabled === false ? "🔇 Stumm" : "🔊 Ton";
+  const lenSel = document.getElementById("selChimeLen");
+  if (lenSel) lenSel.value = state.prefs.chimeLength || "medium";
+
   const pill = document.getElementById("timerHeaderPill");
   if (timer.running || (timer.remainingSec < timer.totalSec && timer.remainingSec > 0)) {
     pill.classList.remove("hidden");
@@ -2414,31 +3221,66 @@ function updateTimerUI() {
     pill.classList.add("hidden");
   }
   updateBrowserTabTimer(str);
+  updateLaraUI();
+  renderTimerMiniOverview();
 }
 function toggleTimer() {
+  unlockAudio();
+  stopActiveChime();
   if (timer.running) {
     syncTimerTick();
     if (!timer.running) return;
+    bankFocusElapsed();
     clearInterval(timer.intervalId);
     timer.intervalId = null;
     timer.running = false;
     timer.endAt = null;
+    timer.lastBankAt = null;
   } else {
-    if (timer.remainingSec <= 0) timer.remainingSec = timer.totalSec;
+    if (timer.remainingSec <= 0) {
+      timer.remainingSec = timer.totalSec;
+      timer.sessionBankedSec = 0;
+    }
     timer.finished = false;
     timer.finishedWhileHidden = false;
+    timer.previewPose = null;
+    clearTimeout(timer.previewTimeout);
     timer.running = true;
     timer.endAt = Date.now() + timer.remainingSec * 1000;
+    timer.lastBankAt = Date.now();
     timer.intervalId = setInterval(syncTimerTick, 250);
   }
   updateTimerUI();
 }
+function bankAndStopTimer(toastOnSaved = true) {
+  stopActiveChime();
+  const bankedBefore = timer.sessionBankedSec;
+  const justBanked = bankFocusElapsed();
+  const totalSessionSec = bankedBefore + justBanked;
+  clearInterval(timer.intervalId);
+  timer.intervalId = null;
+  timer.running = false;
+  timer.endAt = null;
+  timer.lastBankAt = null;
+  timer.sessionBankedSec = 0;
+  timer.finished = false;
+  timer.finishedWhileHidden = false;
+  if (toastOnSaved && !timer.isBreak && totalSessionSec > 0) {
+    showToast(`Zeit gemerkt: +${fmtStudyDur(totalSessionSec)} für heute gespeichert!`);
+    renderCountdownsAndProgress();
+    if (ui.view === "month") renderMonthView();
+    if (ui.view === "insights") renderInsightsView();
+  }
+}
+window.addEventListener("beforeunload", () => {
+  if (timer.running && !timer.isBreak) bankFocusElapsed();
+});
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) {
     syncTimerTick();
     if (timer.finished && timer.finishedWhileHidden) {
       timer.finishedWhileHidden = false;
-      showToast(timer.isBreak ? "Pause vorbei — bereit für den nächsten Block?" : `Fokus-Block fertig (+${Math.round(timer.totalSec / 60)} Min.) — kurze Pause!`);
+      showToast(timer.isBreak ? "Pause vorbei — bereit für den nächsten Block?" : "Fokus-Block fertig — kurze Pause!");
     }
   }
 });
@@ -2746,7 +3588,62 @@ function renderInsightsView() {
     </div>`;
   }).join("");
 
-  const today = getRefTodayISO();
+  // Daily Learning Time Card (Fokus-Timer Stats + Interactive Bar Chart)
+  const todayRef = getRefTodayISO();
+  const sInfo = getLearningStreakInfo();
+  const wkDays = getWeekDates(getMondayOf(todayRef));
+  const todaySec = getLearnedSec(todayRef);
+  const weekSec = wkDays.reduce((acc, d) => acc + getLearnedSec(d), 0);
+  const allLearnDates = new Set([...Object.keys(state.focusLogSec || {}), ...Object.keys(state.focusLog || {})]);
+  const totalSecAll = [...allLearnDates].reduce((acc, d) => acc + getLearnedSec(d), 0);
+
+  document.getElementById("learnStatsGrid").innerHTML = `
+    <div class="learn-stat-card"><div class="ls-val">${fmtStudyDur(todaySec)}</div><div class="ls-lbl">Heute gelernt</div><div class="ls-sub">Ziel: ${sInfo.goalMin} m</div></div>
+    <div class="learn-stat-card"><div class="ls-val">${fmtStudyDur(weekSec)}</div><div class="ls-lbl">Diese Woche</div><div class="ls-sub">Mo–So</div></div>
+    <div class="learn-stat-card"><div class="ls-val">${fmtStudyDur(totalSecAll)}</div><div class="ls-lbl">Gesamt</div><div class="ls-sub">${sInfo.totalDays} Ziel-Tage</div></div>
+    <div class="learn-stat-card"><div class="ls-val streak">🔥 ${sInfo.current} T.</div><div class="ls-lbl">Lern-Streak</div><div class="ls-sub">Rekord: ${sInfo.best} T.</div></div>
+  `;
+  document.getElementById("btnLearn14").classList.toggle("active-toggle", ui.learnRange === 14);
+  document.getElementById("btnLearn28").classList.toggle("active-toggle", ui.learnRange === 28);
+  document.getElementById("selFocusGoal").value = String(sInfo.goalMin);
+
+  const lCount = ui.learnRange === 28 ? 28 : 14;
+  const lDays = Array.from({ length: lCount }, (_, i) => addDays(todayRef, i - (lCount - 1)));
+  const lMins = lDays.map(d => getLearnedSec(d) / 60);
+  const maxLM = Math.max(sInfo.goalMin * 1.25, 60, ...lMins);
+  const lbw = lCount === 28 ? 20 : 38;
+  const lgap = lCount === 28 ? 6 : 10;
+  const lpadL = 36, lpadB = 30, lh = 136, ltop = 18;
+  const lw = lpadL + lCount * (lbw + lgap) + 12;
+  const goalY = ltop + lh - (sInfo.goalMin / maxLM) * lh;
+  let lBars = `<line x1="${lpadL}" y1="${goalY}" x2="${lw - 8}" y2="${goalY}" stroke="#298581" stroke-dasharray="4 4" opacity="0.7" />`;
+  lBars += `<text x="2" y="${goalY + 4}" font-size="9.5" fill="#298581">${sInfo.goalMin}m</text>`;
+  lDays.forEach((d, i) => {
+    const mins = lMins[i];
+    const bh = mins > 0 ? Math.max(4, (mins / maxLM) * lh) : 2;
+    const x = lpadL + i * (lbw + lgap);
+    const y = ltop + lh - bh;
+    const hit = mins >= sInfo.goalMin;
+    const fill = hit ? "#298581" : (mins > 0 ? "#4BA3B5" : "var(--border)");
+    const stroke = d === todayRef ? 'stroke="var(--accent)" stroke-width="1.8"' : "";
+    const showTxt = lCount === 14 ? (mins > 0 ? fmtStudyDurShort(mins * 60) : "") : (hit && mins >= 30 ? Math.round(mins) : "");
+    lBars += `<g style="cursor:pointer" data-lbar-date="${d}"><title>${getWeekdayDE(d)}, ${fmtDateDE(d)}: ${fmtStudyDur(getLearnedSec(d))}</title>`;
+    lBars += `<rect x="${x}" y="${y}" width="${lbw}" height="${bh}" rx="${lCount===28?4:6}" fill="${fill}" ${stroke} />`;
+    if (showTxt) lBars += `<text x="${x + lbw / 2}" y="${y - 4}" text-anchor="middle" font-size="${lCount===28?8:9.5}" font-weight="600" fill="var(--text)">${showTxt}</text>`;
+    const showAxis = lCount === 14 || i % 2 === 0 || d === todayRef;
+    if (showAxis) {
+      lBars += `<text x="${x + lbw / 2}" y="${ltop + lh + 14}" text-anchor="middle" font-size="8.5" fill="${d===todayRef?'var(--accent)':'var(--text-muted)'}" font-weight="${d===todayRef?700:500}">${Number(d.slice(8,10))}.${Number(d.slice(5,7))}.</text>`;
+      if (lCount === 14) lBars += `<text x="${x + lbw / 2}" y="${ltop + lh + 25}" text-anchor="middle" font-size="8" fill="var(--text-soft)">${getWeekdayShortDE(d)}</text>`;
+    }
+    lBars += `</g>`;
+  });
+  const lcEl = document.getElementById("learningChart");
+  lcEl.innerHTML = `<svg class="wl-chart" viewBox="0 0 ${lw} ${ltop + lh + lpadB}">${lBars}</svg>`;
+  lcEl.querySelectorAll("[data-lbar-date]").forEach(g => {
+    g.onclick = () => openDrawer(g.dataset.lbarDate);
+  });
+
+  const today = todayRef;
   const days28 = Array.from({ length: 28 }, (_, i) => addDays(today, i - 27));
   let tbl = `<table class="habit-hist-table"><thead><tr><th></th>`;
   days28.forEach(d => {
@@ -2987,9 +3884,34 @@ function renderDrawer(iso, focusAdd = false, presetRecurring = false) {
     <button type="submit" class="btn primary sm" style="align-self:flex-start;margin-top:4px;">Speichern</button>
   </form>`;
 
-  const body = document.getElementById("drawerBody");
-  body.innerHTML = drHabits + evHtml + `<div><div class="side-title"><span>Aufgaben (${dayTasks.length})</span></div><div style="display:flex;flex-direction:column;gap:8px;">${tasksHtml}</div></div>` + addForm;
+  const drLearnSec = getLearnedSec(iso);
+  const drLearn = `<div>
+    <div class="side-title"><span>⏱ Lernzeit am ${fmtShortDE(iso)}</span></div>
+    <div class="dr-learn-box">
+      <span class="dr-learn-time">${fmtStudyDur(drLearnSec)}</span>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
+        <button class="btn xs" data-drl-add="-900" title="15 Min. abziehen">−15m</button>
+        <button class="btn xs" data-drl-add="900">+15m</button>
+        <button class="btn xs primary" data-drl-add="1800">+30m</button>
+        <input id="drLearnInput" type="number" min="0" step="5" value="${Math.round(drLearnSec/60)}" style="width:62px;padding:3px 6px;border-radius:6px;border:1px solid var(--border-strong);background:var(--bg-elev);font-size:0.74rem;" title="Exakte Minuten setzen" />
+        <button class="btn xs" id="btnDrLearnSet" title="Minuten speichern">OK</button>
+      </div>
+    </div>
+  </div>`;
 
+  const body = document.getElementById("drawerBody");
+  body.innerHTML = drHabits + drLearn + evHtml + `<div><div class="side-title"><span>Aufgaben (${dayTasks.length})</span></div><div style="display:flex;flex-direction:column;gap:8px;">${tasksHtml}</div></div>` + addForm;
+
+  body.querySelectorAll("[data-drl-add]").forEach(b => b.onclick = () => {
+    addLearnedSec(iso, Number(b.dataset.drlAdd));
+    renderAll(); renderDrawer(iso);
+  });
+  document.getElementById("btnDrLearnSet").onclick = () => {
+    const mins = Math.max(0, Number(document.getElementById("drLearnInput").value) || 0);
+    setLearnedSec(iso, mins * 60);
+    saveState(); renderAll(); renderDrawer(iso);
+    showToast(`Lernzeit auf ${fmtStudyDur(mins * 60)} gesetzt`);
+  };
   body.querySelectorAll("[data-drh]").forEach(b => b.onclick = () => toggleHabitOnDate(b.dataset.drh, iso));
   body.querySelectorAll("[data-dtoggle]").forEach(cb => cb.onchange = () => toggleTask(cb.dataset.dtoggle));
   body.querySelectorAll("[data-dmove]").forEach(inp => inp.onchange = () => { if (inp.value) moveTask(inp.dataset.dmove, inp.value); });
@@ -3097,21 +4019,83 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeDrawe
 
 document.getElementById("btnTimerStart").onclick = toggleTimer;
 document.getElementById("btnTimerReset").onclick = () => {
-  clearInterval(timer.intervalId); timer.intervalId = null;
-  timer.running = false; timer.endAt = null; timer.finished = false; timer.finishedWhileHidden = false;
-  timer.remainingSec = timer.totalSec; updateTimerUI();
+  bankAndStopTimer(true);
+  timer.remainingSec = timer.totalSec;
+  updateTimerUI();
 };
 document.getElementById("btnTimerPlus5").onclick = () => {
+  unlockAudio();
   timer.finished = false; timer.finishedWhileHidden = false;
-  timer.remainingSec += 300; timer.totalSec = Math.max(timer.totalSec, timer.remainingSec);
+  timer.remainingSec += 300; timer.totalSec += 300;
   if (timer.running && timer.endAt) timer.endAt += 300000;
   updateTimerUI();
 };
 document.querySelectorAll("[data-tmode]").forEach(btn => btn.onclick = () => {
-  clearInterval(timer.intervalId); timer.intervalId = null;
-  timer.running = false; timer.endAt = null; timer.finished = false; timer.finishedWhileHidden = false;
+  unlockAudio();
+  bankAndStopTimer(true);
   const min = Number(btn.dataset.tmode);
-  timer.totalSec = min * 60; timer.remainingSec = min * 60; timer.isBreak = min <= 10; updateTimerUI();
+  timer.totalSec = min * 60; timer.remainingSec = min * 60; timer.isBreak = min <= 10;
+  updateTimerUI();
+});
+
+// Sound controls
+document.getElementById("btnTimerMute").onclick = () => {
+  stopActiveChime();
+  state.prefs.chimeEnabled = state.prefs.chimeEnabled === false ? true : false;
+  saveState(); updateTimerUI();
+};
+document.getElementById("selChimeLen").onchange = (e) => {
+  state.prefs.chimeLength = e.target.value;
+  saveState();
+};
+document.getElementById("btnTestChime").onclick = () => {
+  unlockAudio();
+  playGentleChime(timer.isBreak, true);
+  const lbl = { short: "~2 s", medium: "~6 s", long: "~10 s" }[state.prefs.chimeLength || "medium"];
+  showToast(`Signalton läuft (${lbl})`);
+};
+
+// Timer mini-stats jump to insights
+document.getElementById("timerMiniStats").onclick = () => {
+  ui.view = "insights"; renderAll();
+  setTimeout(() => document.getElementById("learningChart")?.scrollIntoView({ behavior: "smooth", block: "center" }), 60);
+};
+
+// Learning time overview controls
+document.getElementById("btnLearn14").onclick = () => { ui.learnRange = 14; renderInsightsView(); };
+document.getElementById("btnLearn28").onclick = () => { ui.learnRange = 28; renderInsightsView(); };
+document.getElementById("selFocusGoal").onchange = (e) => {
+  state.focusGoalMin = Number(e.target.value) || 15;
+  saveState(); renderInsightsView(); renderTimerMiniOverview();
+};
+document.getElementById("btnAddLearn15").onclick = () => {
+  addLearnedSec(getRefTodayISO(), 900); renderAll();
+  showToast("+15 Min. Lernzeit für heute hinzugefügt");
+};
+document.getElementById("btnAddLearn30").onclick = () => {
+  addLearnedSec(getRefTodayISO(), 1800); renderAll();
+  showToast("+30 Min. Lernzeit für heute hinzugefügt");
+};
+
+// Kleine Lara pose & hair controls (with instant live preview!)
+const triggerLaraPreview = (poseName) => {
+  clearTimeout(timer.previewTimeout);
+  timer.previewPose = poseName;
+  updateLaraUI();
+  timer.previewTimeout = setTimeout(() => { timer.previewPose = null; updateLaraUI(); }, 3800);
+};
+document.querySelectorAll("[data-fpose]").forEach(btn => btn.onclick = () => {
+  state.lara.focusPose = btn.dataset.fpose; saveState();
+  if (timer.running && !timer.isBreak) { timer.previewPose = null; updateLaraUI(); }
+  else triggerLaraPreview(btn.dataset.fpose);
+});
+document.querySelectorAll("[data-bpose]").forEach(btn => btn.onclick = () => {
+  state.lara.breakPose = btn.dataset.bpose; saveState();
+  if (timer.running && timer.isBreak) { timer.previewPose = null; updateLaraUI(); }
+  else triggerLaraPreview(btn.dataset.bpose);
+});
+document.querySelectorAll("[data-hair]").forEach(btn => btn.onclick = () => {
+  state.lara.hairColor = btn.dataset.hair; saveState(); updateLaraUI();
 });
 
 const bindRoutine = (id, key, parse = (v) => v) => {
