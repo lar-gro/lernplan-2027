@@ -4,6 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Lern- &amp; Semesterplan · WiSe 2026/27</title>
+<link id="appFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23143C4B'/%3E%3Crect x='16' y='19' width='32' height='29' rx='5' fill='none' stroke='%23F6F3EE' stroke-width='4'/%3E%3Cpath d='M16 28h32M24 14v8M40 14v8' stroke='%23F6F3EE' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1358,6 +1359,9 @@ let ui = {
   editingTaskId: null
 };
 
+const DEFAULT_TITLE = "Lern- & Semesterplan · WiSe 2026/27";
+const DEFAULT_FAVICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23143C4B'/%3E%3Crect x='16' y='19' width='32' height='29' rx='5' fill='none' stroke='%23F6F3EE' stroke-width='4'/%3E%3Cpath d='M16 28h32M24 14v8M40 14v8' stroke='%23F6F3EE' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E";
+
 let timer = {
   totalSec: 25 * 60,
   remainingSec: 25 * 60,
@@ -1365,7 +1369,11 @@ let timer = {
   isBreak: false,
   taskId: null,
   taskTitle: "Keine Aufgabe gewählt",
-  intervalId: null
+  intervalId: null,
+  endAt: null,
+  finished: false,
+  finishedWhileHidden: false,
+  lastFavKey: "default"
 };
 
 const monthKeys = ["2027-01", "2027-02", "2027-03"];
@@ -2223,6 +2231,7 @@ function renderTodayView() {
     if (!timer.running && m > 0) {
       const preset = m >= 45 ? 50 : (m >= 20 ? 25 : 15);
       timer.totalSec = preset * 60; timer.remainingSec = timer.totalSec; timer.isBreak = false;
+      timer.finished = false; timer.finishedWhileHidden = false;
     }
     updateTimerUI();
     showToast(`Timer verknüpft: ${b.dataset.tbtitle}`);
@@ -2317,7 +2326,67 @@ function renderTodayView() {
   document.getElementById("rAutoLunch").checked = !!state.routine.autoLunch;
 }
 
-// TIMER
+// TIMER (Browser-Tab-Titel, dynamisches SVG-Favicon & Hintergrund-sicherer Zeitstempel)
+function setTabFavicon(key, svgMarkup) {
+  if (timer.lastFavKey === key) return;
+  timer.lastFavKey = key;
+  const link = document.getElementById("appFavicon");
+  if (!link) return;
+  link.href = svgMarkup ? `data:image/svg+xml,${encodeURIComponent(svgMarkup)}` : DEFAULT_FAVICON;
+}
+function updateBrowserTabTimer(str) {
+  const isPausedMidway = !timer.running && !timer.finished && timer.remainingSec < timer.totalSec && timer.remainingSec > 0;
+  if (timer.finished) {
+    document.title = timer.isBreak ? "✓ Pause vorbei! — Lernplan" : "✓ Zeit um! — Lernplan";
+    const bg = timer.isBreak ? "#3A8660" : "#C76B3E";
+    setTabFavicon(`done_${bg}`, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="${bg}"/><path d="M19 33l9 9 17-19" fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`);
+  } else if (timer.running) {
+    document.title = `${str} · ${timer.isBreak ? "Pause" : "Fokus"} — Lernplan`;
+    const color = timer.isBreak ? "#3A8660" : "#143C4B";
+    const pct = timer.totalSec > 0 ? Math.max(0, Math.min(100, Math.round((timer.remainingSec / timer.totalSec) * 100))) : 0;
+    const r = 24, c = 2 * Math.PI * r;
+    const offset = (c * (1 - pct / 100)).toFixed(1);
+    setTabFavicon(`run_${timer.isBreak ? "b" : "f"}_${pct}`, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#F6F3EE"/><circle cx="32" cy="32" r="${r}" fill="none" stroke="#DFD8CC" stroke-width="8"/><circle cx="32" cy="32" r="${r}" fill="none" stroke="${color}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${offset}" transform="rotate(-90 32 32)"/></svg>`);
+  } else if (isPausedMidway) {
+    document.title = `⏸ ${str} — Lernplan`;
+    setTabFavicon("paused", `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#C76B3E"/><rect x="21" y="19" width="8" height="26" rx="3" fill="#fff"/><rect x="35" y="19" width="8" height="26" rx="3" fill="#fff"/></svg>`);
+  } else {
+    document.title = DEFAULT_TITLE;
+    setTabFavicon("default", null);
+  }
+}
+function finishTimer() {
+  clearInterval(timer.intervalId);
+  timer.intervalId = null;
+  timer.running = false;
+  timer.endAt = null;
+  timer.remainingSec = 0;
+  timer.finished = true;
+  timer.finishedWhileHidden = document.hidden;
+  playGentleChime();
+  if (!timer.isBreak) {
+    const mins = Math.round(timer.totalSec / 60);
+    const tk = getRefTodayISO();
+    state.focusLog[tk] = (state.focusLog[tk] || 0) + mins;
+    saveState();
+    showToast(`Fokus-Block fertig (+${mins} Min.) — kurze Pause!`);
+  } else {
+    showToast("Pause vorbei — bereit für den nächsten Block?");
+  }
+  updateTimerUI();
+}
+function syncTimerTick() {
+  if (!timer.running || !timer.endAt) return;
+  const nextRem = Math.max(0, Math.ceil((timer.endAt - Date.now()) / 1000));
+  if (nextRem !== timer.remainingSec) {
+    timer.remainingSec = nextRem;
+    if (timer.remainingSec <= 0) {
+      finishTimer();
+      return;
+    }
+    updateTimerUI();
+  }
+}
 function updateTimerUI() {
   const mm = String(Math.floor(timer.remainingSec / 60)).padStart(2, "0");
   const ss = String(timer.remainingSec % 60).padStart(2, "0");
@@ -2325,7 +2394,7 @@ function updateTimerUI() {
   document.getElementById("timerTime").textContent = str;
   document.getElementById("timerPhase").textContent = timer.running
     ? (timer.isBreak ? "Pause läuft" : "Fokus läuft")
-    : (timer.remainingSec === timer.totalSec ? "Bereit" : "Pausiert");
+    : (timer.finished ? (timer.isBreak ? "Pause vorbei!" : "Zeit um!") : (timer.remainingSec === timer.totalSec ? "Bereit" : "Pausiert"));
   document.getElementById("timerTaskLabel").textContent = timer.taskTitle;
   document.getElementById("btnTimerStart").textContent = timer.running ? "Pause" : "Start";
 
@@ -2339,30 +2408,40 @@ function updateTimerUI() {
   document.getElementById("timerDailyLog").textContent = `Heute: ${state.focusLog[getRefTodayISO()] || 0} m`;
   const pill = document.getElementById("timerHeaderPill");
   if (timer.running || (timer.remainingSec < timer.totalSec && timer.remainingSec > 0)) {
-    pill.classList.remove("hidden"); pill.textContent = `${timer.isBreak ? "☕" : "⏱"} ${str}`;
-  } else pill.classList.add("hidden");
+    pill.classList.remove("hidden");
+    pill.textContent = `${timer.isBreak ? "☕" : "⏱"} ${str}`;
+  } else {
+    pill.classList.add("hidden");
+  }
+  updateBrowserTabTimer(str);
 }
 function toggleTimer() {
-  if (timer.running) { clearInterval(timer.intervalId); timer.running = false; }
-  else {
+  if (timer.running) {
+    syncTimerTick();
+    if (!timer.running) return;
+    clearInterval(timer.intervalId);
+    timer.intervalId = null;
+    timer.running = false;
+    timer.endAt = null;
+  } else {
     if (timer.remainingSec <= 0) timer.remainingSec = timer.totalSec;
+    timer.finished = false;
+    timer.finishedWhileHidden = false;
     timer.running = true;
-    timer.intervalId = setInterval(() => {
-      timer.remainingSec--;
-      if (timer.remainingSec <= 0) {
-        clearInterval(timer.intervalId); timer.running = false; timer.remainingSec = 0; playGentleChime();
-        if (!timer.isBreak) {
-          const mins = Math.round(timer.totalSec / 60);
-          const tk = getRefTodayISO();
-          state.focusLog[tk] = (state.focusLog[tk] || 0) + mins; saveState();
-          showToast(`Fokus-Block fertig (+${mins} Min.) — kurze Pause!`);
-        } else showToast("Pause vorbei — bereit für den nächsten Block?");
-      }
-      updateTimerUI();
-    }, 1000);
+    timer.endAt = Date.now() + timer.remainingSec * 1000;
+    timer.intervalId = setInterval(syncTimerTick, 250);
   }
   updateTimerUI();
 }
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) {
+    syncTimerTick();
+    if (timer.finished && timer.finishedWhileHidden) {
+      timer.finishedWhileHidden = false;
+      showToast(timer.isBreak ? "Pause vorbei — bereit für den nächsten Block?" : `Fokus-Block fertig (+${Math.round(timer.totalSec / 60)} Min.) — kurze Pause!`);
+    }
+  }
+});
 
 // WEEK VIEW
 function renderWeekView() {
@@ -3017,10 +3096,20 @@ document.getElementById("drawerBackdrop").onclick = closeDrawer;
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeDrawer(); });
 
 document.getElementById("btnTimerStart").onclick = toggleTimer;
-document.getElementById("btnTimerReset").onclick = () => { clearInterval(timer.intervalId); timer.running = false; timer.remainingSec = timer.totalSec; updateTimerUI(); };
-document.getElementById("btnTimerPlus5").onclick = () => { timer.remainingSec += 300; timer.totalSec = Math.max(timer.totalSec, timer.remainingSec); updateTimerUI(); };
+document.getElementById("btnTimerReset").onclick = () => {
+  clearInterval(timer.intervalId); timer.intervalId = null;
+  timer.running = false; timer.endAt = null; timer.finished = false; timer.finishedWhileHidden = false;
+  timer.remainingSec = timer.totalSec; updateTimerUI();
+};
+document.getElementById("btnTimerPlus5").onclick = () => {
+  timer.finished = false; timer.finishedWhileHidden = false;
+  timer.remainingSec += 300; timer.totalSec = Math.max(timer.totalSec, timer.remainingSec);
+  if (timer.running && timer.endAt) timer.endAt += 300000;
+  updateTimerUI();
+};
 document.querySelectorAll("[data-tmode]").forEach(btn => btn.onclick = () => {
-  clearInterval(timer.intervalId); timer.running = false;
+  clearInterval(timer.intervalId); timer.intervalId = null;
+  timer.running = false; timer.endAt = null; timer.finished = false; timer.finishedWhileHidden = false;
   const min = Number(btn.dataset.tmode);
   timer.totalSec = min * 60; timer.remainingSec = min * 60; timer.isBreak = min <= 10; updateTimerUI();
 });
